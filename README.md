@@ -26,12 +26,20 @@ Flutter resolves the packages on first run. If multiple devices are connected, u
 
 Select **Camera** or **Gallery** on the form. Tap the preview to zoom or use the bin to remove it before saving. Photos are resized to fit 1280 × 1280. The app rejects results larger than 1 MB to keep SQLite reads small on Android. A saved photo remains available after restart, even offline.
 
-## Code guide
+## Directory structure
 
-- [main.dart](lib/main.dart) launches Fieldlog using [the app theme](lib/app_theme.dart).
-- [screens](lib/screens) contains startup, today's visits and the log form. [widgets](lib/widgets) contains the outcome selector, visit card, photo viewer and illustration.
-- [Visit](lib/models/visit.dart) holds a visit's metadata and an optional function that loads its photo on demand.
-- [Photo picker](lib/services/photo_picker.dart) reads the camera or gallery result before the system can clear its temporary file.
+```text
+lib/                # Flutter application code
+├── main.dart       # Launches Fieldlog
+├── app_theme.dart  # Defines shared colors and button styles
+├── controllers/    # Coordinates local saves, sync and automatic retries
+├── data/           # Stores visits and photos in SQLite and runs the sync stub
+├── models/         # Defines visit details and possible outcomes
+├── screens/        # Handles startup, today's visit list and the log form
+├── services/       # Picks and resizes photos from the camera or gallery
+└── widgets/        # Reusable visit cards, outcome controls and photo previews
+docs/               # Android screen recording linked at the top of this README
+```
 
 ## How it works
 
