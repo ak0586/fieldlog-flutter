@@ -40,4 +40,4 @@ The [tests](test/widget_test.dart) use an in-memory store and Flutter's test clo
 
 I'd replace the stub with an authenticated API and use a client-generated UUID for each visit so different phones can safely retry against the same server. I'd also query today's rows and the pending queue separately instead of loading the entire history as the dataset grows.
 
-Built with Flutter and Codex.
+Built with Flutter.
