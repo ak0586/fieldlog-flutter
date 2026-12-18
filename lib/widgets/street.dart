@@ -30,6 +30,7 @@ class Street extends CustomPainter {
 
     void dot(double x, double y, double r, Color color) =>
         canvas.drawCircle(Offset(x, y), r, p..color = color);
+    // Background skyline and sun.
     dot(122, 45, 36, gold);
     box(11, 28, 38, 5, mint, 4);
     box(24, 23, 17, 7, mint, 4);
@@ -38,6 +39,7 @@ class Street extends CustomPainter {
       box(153, 72 + i * 14, 6, 8, mint);
       box(165, 72 + i * 14, 6, 8, mint);
     }
+    // Storefront, windows and door.
     box(38, 42, 104, 77, cream, 3);
     box(34, 37, 112, 9, mint, 3);
     box(48, 76, 48, 34, dark, 2);
@@ -46,6 +48,7 @@ class Street extends CustomPainter {
     box(103, 76, 29, 43, dark, 2);
     box(106, 79, 23, 40, glass);
     box(109, 98, 3, 7, cream, 1);
+    // Alternate the stripes on the awning.
     for (var i = 0; i < 8; i++) {
       final x = 30.0 + i * 15;
       final c = i.isEven ? const Color(0xffed854f) : cream;
@@ -60,6 +63,7 @@ class Street extends CustomPainter {
       );
       dot(x + 7.5, 63, 7.5, c);
     }
+    // Foreground planter and pavement.
     dot(19, 86, 13, mint);
     dot(24, 74, 10, mint);
     box(21, 87, 3, 31, glass);

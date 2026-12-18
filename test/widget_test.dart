@@ -1,10 +1,17 @@
 import 'dart:async';
 
-import 'package:fieldlog/main.dart';
-import 'package:fieldlog/visits.dart';
+import 'dart:convert';
+
+import 'package:fieldlog/controllers/visit_log.dart';
+import 'package:fieldlog/data/visit_store.dart';
+import 'package:fieldlog/models/visit.dart';
+import 'package:fieldlog/screens/today_screen.dart';
+import 'package:fieldlog/screens/visit_form.dart';
+import 'package:fieldlog/widgets/shop_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Reconstruct visits from stored rows so restart tests cannot reuse live models.
 class MemoryStore implements VisitStore {
   final rows = <Map<String, Object>>[];
   @override
@@ -24,6 +31,42 @@ class MemoryStore implements VisitStore {
 Visit draft() => Visit('Market', Outcome.order, 'Two crates', DateTime.now());
 
 void main() {
+  testWidgets('attach, remove and save a photo without opening native UI', (
+    tester,
+  ) async {
+    // A one-pixel PNG stands in for a camera or gallery result.
+    final png = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    );
+    Visit? saved;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: VisitForm(
+          pickPhoto: (_) async => png,
+          onSave: (v) async {
+            saved = v;
+          },
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextFormField).first, 'River Shop');
+    await tester.tap(find.text('Shop closed'));
+    Future<void> press(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await press(find.text('Camera'));
+    expect(find.byType(PhotoPreview), findsOneWidget);
+    await press(find.byTooltip('Remove photo'));
+    expect(find.byType(PhotoPreview), findsNothing);
+    await press(find.text('Gallery'));
+    await press(find.text('Save visit'));
+    expect(await saved!.readPhoto!(), orderedEquals(png));
+  });
+
   testWidgets(
     'offline save survives restart and retry backs off until acknowledged',
     (tester) async {
@@ -110,6 +153,7 @@ void main() {
       await tester.ensureVisible(find.text('Follow up'));
       await tester.tap(find.text('Follow up'));
       await tester.enterText(find.byType(TextFormField).last, 'Call Friday');
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Save visit'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save visit'));
